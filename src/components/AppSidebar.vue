@@ -35,10 +35,10 @@
 					<SidebarMenu>
 						<SidebarMenuItem>
 							<SidebarMenuButton @click="logoutNavItem.handleClick" as-child>
-								<div class="cursor-pointer">
+								<RouterLink :to="logoutNavItem.to">
 									<component :is="logoutNavItem.icon" />
-									<span>{{ logoutNavItem.title }}</span>
-								</div>
+									{{ logoutNavItem.title }}
+								</RouterLink>
 							</SidebarMenuButton>
 						</SidebarMenuItem>
 					</SidebarMenu>

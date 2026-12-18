@@ -10,43 +10,52 @@
 			</CardAction>
 		</CardHeader>
 		<CardContent>
-			<form>
-				<div class="grid w-full items-center gap-4">
-					<div class="flex flex-col space-y-1.5">
-						<Label for="email">Email</Label>
-						<Input
-							v-model:model-value="signInData.email"
-							id="email"
-							type="email"
-							placeholder="m@example.com"
-							required
+			<form id="form-sign-in" @submit="onSubmit">
+				<FieldGroup class="gap-4">
+					<VeeField v-slot="{ componentField, errors }" name="email">
+						<Field :data-invalid="!!errors.length">
+							<FieldLabel for="form-sign-in-email">Email</FieldLabel>
+							<Input
+								id="form-sign-in-email"
+								:aria-invalid="!!errors.length"
+								placeholder="email@example.com"
+								type="email"
+								v-bind="componentField"
+							/>
+							<FieldError
+								v-if="errors.length"
+								:errors="errors"
+								for="form-sign-in-email"
+							/>
+						</Field>
+					</VeeField>
+					<VeeField v-slot="{ componentField, errors }" name="password">
+						<Field :data-invalid="!!errors.length">
+							<FieldLabel for="form-sign-in-password">Password</FieldLabel>
+							<Input
+								id="form-sign-in-password"
+								:aria-invalid="!!errors.length"
+								placeholder="Enter your password"
+								type="password"
+								v-bind="componentField"
+							/>
+						</Field>
+						<FieldError
+							v-if="errors.length"
+							:errors="errors"
+							for="form-sign-in-password"
 						/>
-					</div>
-					<div class="flex flex-col space-y-1.5">
-						<div class="flex items-center">
-							<Label for="password">Password</Label>
-							<a href="#" class="ml-auto inline-block text-sm underline">
-								Forgot your password?
-							</a>
-						</div>
-						<Input
-							v-model:model-value="signInData.password"
-							id="password"
-							type="password"
-							required
-						/>
-					</div>
-				</div>
+					</VeeField>
+				</FieldGroup>
 			</form>
 		</CardContent>
 		<CardFooter class="flex flex-col gap-2">
-			<Button class="w-full" @click="handleLogin"> Login </Button>
+			<Button class="w-full" type="submit" form="form-sign-in"> Login </Button>
 		</CardFooter>
 	</Card>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
 import { supabase } from '@/lib/supabase/clients';
 
 import { Button } from '@/components/ui/button';
@@ -59,18 +68,39 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card';
+import {
+	Field,
+	FieldGroup,
+	FieldLabel,
+	FieldError,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
-const signInData = reactive({
-	email: '',
-	password: '',
+import { useForm, Field as VeeField } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
+
+const formSchema = toTypedSchema(
+	z.object({
+		email: z.email({ message: 'Invalid email address' }),
+		password: z
+			.string()
+			.min(10, { message: 'Password must be at least 10 characters' }),
+	})
+);
+
+const { handleSubmit } = useForm({
+	validationSchema: formSchema,
+	initialValues: {
+		email: '',
+		password: '',
+	},
 });
 
-const handleLogin = async () => {
+const onSubmit = handleSubmit(async (values) => {
 	try {
 		const { error: signInError } =
-			await supabase.auth.signInWithPassword(signInData);
+			await supabase.auth.signInWithPassword(values);
 
 		if (signInError) {
 			throw signInError;
@@ -78,7 +108,7 @@ const handleLogin = async () => {
 	} catch (error) {
 		console.error('Error logging in:', error);
 	}
-};
+});
 </script>
 
 <style scoped></style>
