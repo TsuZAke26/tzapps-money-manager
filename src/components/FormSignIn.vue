@@ -22,7 +22,11 @@
 								type="email"
 								v-bind="componentField"
 							/>
-							<FieldError v-if="errors.length" :errors="errors" />
+							<FieldError
+								v-if="errors.length"
+								:errors="errors"
+								for="form-sign-in-email"
+							/>
 						</Field>
 					</VeeField>
 					<VeeField v-slot="{ componentField, errors }" name="password">
@@ -36,7 +40,11 @@
 								v-bind="componentField"
 							/>
 						</Field>
-						<FieldError v-if="errors.length" :errors="errors" />
+						<FieldError
+							v-if="errors.length"
+							:errors="errors"
+							for="form-sign-in-password"
+						/>
 					</VeeField>
 				</FieldGroup>
 			</form>
@@ -81,7 +89,7 @@ const formSchema = toTypedSchema(
 	})
 );
 
-const { handleSubmit, resetForm } = useForm({
+const { handleSubmit } = useForm({
 	validationSchema: formSchema,
 	initialValues: {
 		email: '',
